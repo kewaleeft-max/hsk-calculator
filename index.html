@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Hello, World!</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+      <h1 class="title">Hello 关老师!</h1>
+      <p id="currentTime"></p>
+      <script src="script.js"></script>
+  </body>
+</html><!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>โปรแกรมคำนวณคะแนน HSK อย่างง่าย</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            background: white;
+            margin: 0 auto;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        h2 {
+            text-align: center;
+            color: #d32f2f;
+            margin-top: 0;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #444;
+        }
+        select, input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        select:focus, input:focus {
+            border-color: #d32f2f;
+            outline: none;
+        }
+        .button-group {
+            display: flex;
+            gap: 10px;
+        }
+        button {
+            flex: 2;
+            background-color: #d32f2f;
+            color: white;
+            padding: 14px;
+            border: none;
+            border-radius: 6px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button:hover {
+            background-color: #b71c1c;
+        }
+        button.btn-reset {
+            flex: 1;
+            background-color: #757575;
+        }
+        button.btn-reset:hover {
+            background-color: #616161;
+        }
+        .result-box {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 8px;
+            background-color: #f9f9f9;
+            border-left: 5px solid #d32f2f;
+            display: none;
+        }
+        .result-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #111;
+        }
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        .total-score {
+            font-size: 22px;
+            font-weight: bold;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px dashed #ccc;
+            display: flex;
+            justify-content: space-between;
+        }
+        .status-pass {
+            color: #2e7d32;
+            font-weight: bold;
+            text-align: center;
+            margin-top: 15px;
+            font-size: 20px;
+        }
+        .status-fail {
+            color: #c62828;
+            font-weight: bold;
+            text-align: center;
+            margin-top: 15px;
+            font-size: 20px;
+        }
+        .hint {
+            font-size: 12px;
+            color: #777;
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>📊 โปรแกรมคำนวณคะแนน HSK</h2>
+    
+    <div class="form-group">
+        <label for="hskLevel">เลือกระดับการสอบ HSK:</label>
+        <select id="hskLevel" onchange="toggleWritingSection()">
+            <option value="1">HSK 1</option>
+            <option value="2">HSK 2</option>
+            <option value="3">HSK 3</option>
+            <option value="4">HSK 4</option>
+            <option value="5">HSK 5</option>
+            <option value="6">HSK 6</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="listeningCorrect">จำนวนข้อที่ตอบถูก - พาร์ทการฟัง (听力):</label>
+        <input type="number" id="listeningCorrect" min="0" value="0">
+        <div class="hint" id="listeningHint">เต็ม 20 ข้อ</div>
+    </div>
+
+    <div class="form-group">
+        <label for="readingCorrect">จำนวนข้อที่ตอบถูก - พาร์ทการอ่าน (阅读):</label>
+        <input type="number" id="readingCorrect" min="0" value="0">
+        <div class="hint" id="readingHint">เต็ม 20 ข้อ</div>
+    </div>
+
+    <div id="writingSection" style="display: none; border-top: 1px solid #eee; padding-top: 15px;">
+        <label style="color: #d32f2f;">✏️ ส่วนพาร์ทการเขียน (书写)</label>
+        <p style="font-size: 13px; color:#666; margin-top:0;">* อ้างอิงจากเกณฑ์ สูง/กลาง/ต่ำ ในคู่มือ กรุณาประเมินและกรอกคะแนนที่ได้ลงไปครับ [cite: 8]</p>
+        
+        <div class="form-group" id="writingPart1Group">
+            <label id="writingPart1Label" for="writingPart1">คะแนนส่วนที่ 1:</label>
+            <input type="number" id="writingPart1" min="0" value="0">
+        </div>
+        <div class="form-group" id="writingPart2Group">
+            <label id="writingPart2Label" for="writingPart2">คะแนนส่วนที่ 2:</label>
+            <input type="number" id="writingPart2" min="0" value="0">
+        </div>
+    </div>
+
+    <div class="button-group">
+        <button onclick="calculateScore()">คำนวณคะแนน</button>
+        <button class="btn-reset" onclick="resetForm()">ล้างข้อมูล</button>
+    </div>
+
+    <div class="result-box" id="resultBox">
+        <div class="result-title">🎯 สรุปผลคะแนน</div>
+        <div class="result-item">
+            <span>👂 คะแนนการฟัง:</span>
+            <span id="resListening">0 / 100</span>
+        </div>
+        <div class="result-item">
+            <span>📖 คะแนนการอ่าน:</span>
+            <span id="resReading">0 / 100</span>
+        </div>
+        <div class="result-item" id="resWritingRow" style="display: none;">
+            <span>✍️ คะแนนการเขียน:</span>
+            <span id="resWriting">0 / 100</span>
+        </div>
+        <div class="total-score">
+            <span>🏆 คะแนนรวมทั้งหมด:</span>
+            <span id="resTotal">0 / 200</span>
+        </div>
+        <div id="resStatus"></div>
+    </div>
+</div>
+
+<script>
+// เกณฑ์ข้อมูลข้อสอบตามระดับ HSK จากเอกสารแนบ
+const hskData = {
+    1: { listenItems: 20, listenWeight: 5.0,  readItems: 20, readWeight: 5.0,  hasWriting: false },
+    2: { listenItems: 35, listenWeight: 2.86, readItems: 25, readWeight: 4.0,  hasWriting: false },
+    3: { listenItems: 40, listenWeight: 2.5,  readItems: 30, readWeight: 3.34, hasWriting: true, p1Max: 60, p1Name: "完成句子 (เรียงประโยค 5 ข้อ ข้อละ 12 คะแนน)", p2Max: 40, p2Name: "写汉字 (เขียนตัวจีน 5 ข้อ ข้อละ 8 คะแนน)" },
+    4: { listenItems: 45, listenWeight: 2.23, readItems: 40, readWeight: 2.5,  hasWriting: true, p1Max: 60, p1Name: "完成句子 (เรียงประโยค 10 ข้อ ข้อละ 6 คะแนน)", p2Max: 40, p2Name: "看图用词造句 (แต่งประโยคจากภาพ 5 ข้อ ข้อละ 8 คะแนน)" },
+    5: { listenItems: 45, listenWeight: 2.23, readItems: 45, readWeight: 2.23, hasWriting: true, p1Max: 40, p1Name: "完成句子 (เรียงประโยค 8 ข้อ ข้อละ 5 คะแนน)", p2Max: 60, p2Name: "写短文 (แต่งบทความสั้น 2 ข้อ ข้อละ 30 คะแนน)" },
+    6: { listenItems: 50, listenWeight: 2.0,  readItems: 50, readWeight: 2.0,  hasWriting: true, p1Max: 100, p1Name: "缩写 (ย่อความ 1 ข้อ คะแนนเต็ม 100)", p2Max: 0, p2Name: "" }
+};
+
+function toggleWritingSection() {
+    const level = document.getElementById("hskLevel").value;
+    const config = hskData[level];
+    
+    // อัปเดตคำใบ้จำนวนข้อ
+    document.getElementById("listeningHint").innerText = `เต็ม ${config.listenItems} ข้อ`;
+    document.getElementById("readingHint").innerText = `เต็ม ${config.readItems} ข้อ`;
+    
+    const writingSection = document.getElementById("writingSection");
+    if (config.hasWriting) {
+        writingSection.style.display = "block";
+        document.getElementById("writingPart1Label").innerText = `${config.p1Name} (เต็ม ${config.p1Max}):`;
+        
+        if (config.p2Max > 0) {
+            document.getElementById("writingPart2Group").style.display = "block";
+            document.getElementById("writingPart2Label").innerText = `${config.p2Name} (เต็ม ${config.p2Max}):`;
+        } else {
+            document.getElementById("writingPart2Group").style.display = "none";
+        }
+    } else {
+        writingSection.style.display = "none";
+    }
+    // ซ่อนกล่องผลลัพธ์เก่าเมื่อเปลี่ยนระดับ
+    document.getElementById("resultBox").style.display = "none";
+}
+
+function calculateScore() {
+    const level = document.getElementById("hskLevel").value;
+    const config = hskData[level];
+    
+    let listenCorrect = parseInt(document.getElementById("listeningCorrect").value) || 0;
+    let readCorrect = parseInt(document.getElementById("readingCorrect").value) || 0;
+    
+    // แจ้งเตือนหากกรอกเกินจำนวนข้อจริง
+    if (listenCorrect > config.listenItems || readCorrect > config.readItems) {
+        alert("❌ คุณกรอกจำนวนข้อเกินกว่าข้อสอบจริงในระบบ กรุณาตรวจสอบอีกครั้งครับ");
+        return;
+    }
+
+    // คำนวณคะแนน ฟัง และ อ่าน (ปัดเศษ 2 ตำแหน่ง และไม่เกิน 100)
+    let listenScore = Math.min(100, Math.round(listenCorrect * config.listenWeight * 100) / 100);
+    let readScore = Math.min(100, Math.round(readCorrect * config.readWeight * 100) / 100);
+    let writingScore = 0;
+    
+    // คำนวณคะแนนเขียน (ถ้ามี)
+    if (config.hasWriting) {
+        let p1 = parseFloat(document.getElementById("writingPart1").value) || 0;
+        let p2 = config.p2Max > 0 ? (parseFloat(document.getElementById("writingPart2").value) || 0) : 0;
+        
+        if (p1 > config.p1Max || p2 > config.p2Max) {
+            alert("❌ คุณกรอกคะแนนพาร์ทเขียนเกินเกณฑ์คะแนนเต็มที่ระบุไว้ครับ");
+            return;
+        }
+        writingScore = Math.min(100, p1 + p2);
+    }
+    
+    // คำนวณคะแนนรวม [cite: 2, 3]
+    let totalScore = listenScore + readScore + writingScore;
+    let maxTotal = config.hasWriting ? 300 : 200;
+    let passCriteria = config.hasWriting ? 180 : 120; // เกณฑ์ผ่านส่วนใหญ่คือ 60% ของคะแนนรวม
+    
+    // แสดงผลบนหน้าเว็บ
+    document.getElementById("resListening").innerText = `${listenScore} / 100`;
+    document.getElementById("resReading").innerText = `${readScore} / 100`;
+    
+    if (config.hasWriting) {
+        document.getElementById("resWritingRow").style.display = "flex";
+        document.getElementById("resWriting").innerText = `${writingScore} / 100`;
+    } else {
+        document.getElementById("resWritingRow").style.display = "none";
+    }
+    
+    document.getElementById("resTotal").innerText = `${totalScore.toFixed(2)} / ${maxTotal}`;
+    
+    const statusBox = document.getElementById("resStatus");
+    if (totalScore >= passCriteria) {
+        statusBox.className = "status-pass";
+        statusBox.innerText = "🎉 ผลการประเมิน: ผ่านเกณฑ์ (Passed) 👍";
+    } else {
+        statusBox.className = "status-fail";
+        statusBox.innerText = "❌ ผลการประเมิน: ไม่ผ่านเกณฑ์ (Failed)";
+    }
+    
+    document.getElementById("resultBox").style.display = "block";
+}
+
+// ฟังก์ชันสำหรับล้างข้อมูลเพื่อเริ่มคำนวณใหม่
+function resetForm() {
+    document.getElementById("listeningCorrect").value = 0;
+    document.getElementById("readingCorrect").value = 0;
+    document.getElementById("writingPart1").value = 0;
+    document.getElementById("writingPart2").value = 0;
+    document.getElementById("resultBox").style.display = "none";
+}
+
+// รันฟังก์ชันครั้งแรกตอนโหลดหน้าเว็บเพื่อเซ็ตค่าเริ่มต้น
+toggleWritingSection();
+</script>
+
+</body>
+</html>
